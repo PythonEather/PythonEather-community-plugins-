@@ -1,0 +1,9 @@
+{
+  "name": "Weather & Gravity Well (Cyberpunk)",
+  "author": "Wasif Khan",
+  "github": "wasifmotu-ship-it",
+  "version": "3.1",
+  "category": "weather",
+  "description": "Auto day/night cycle with 5 Sun styles, night Moon + Gravity Well physics, rain pool, storm cracks and liquid glass. No internet or GPS required.",
+  "file": "Weather_Effects.json"
+}
