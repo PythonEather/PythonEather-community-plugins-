@@ -76,6 +76,21 @@ def texts(path):
         json.loads(t)
     return t
 
+def declared(path):
+    """What a plugin file says about itself: its own top level for a .json, plugin.json for a .zip. None for .js and .lua (nothing to read)."""
+    try:
+        if path.endswith(".zip"):
+            with zipfile.ZipFile(path) as z:
+                data = json.loads(z.read("plugin.json").decode("utf-8"))
+        elif path.endswith(".json"):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        else:
+            return None
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
 def check(slug):
     d = os.path.join(PLUGINS, slug)
     errs, flags = [], []
@@ -114,6 +129,14 @@ def check(slug):
         t = texts(fp)
     except Exception as e:
         return None, errs + ["plugin file is not valid: %s" % e]
+    # the catalog line must describe the file it points to, or the app shows one plugin and installs another
+    own = declared(fp)
+    if own is not None:
+        fname, fver = str(own.get("name", "")).strip(), str(own.get("version", "")).strip()
+        if fname and fname[:40] != meta["name"].strip():
+            errs.append("meta.json says name \"%s\" but the plugin file says \"%s\"" % (meta["name"].strip(), fname))
+        if fver and fver != meta["version"].strip():
+            errs.append("meta.json says version %s but the plugin file says %s" % (meta["version"].strip(), fver))
     if is_zip:
         # the text files of a zip must sit next to it in _source/, byte for byte, so a reader of the pull request sees what the zip holds
         if source_dir_files(d) != zip_sources(fp):
