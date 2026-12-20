@@ -1,6 +1,6 @@
 {
  "v": 1,
- "count": 2,
+ "count": 3,
  "plugins": [
   {
    "id": "block-front",
@@ -27,6 +27,20 @@
    "file": "plugins/crabby-pet/pet.crabby.json",
    "size": 10437,
    "sha256": "26b94d62935f1083a456f76c5e98ec4f38bf6fff0ce8d7584154bc9d3a9f4f5c",
+   "network": false,
+   "review": false
+  },
+  {
+   "id": "weather-gravity-well-cyberpunk",
+   "name": "Weather & Gravity Well (Cyberpunk)",
+   "author": "Wasif Khan",
+   "github": "wasifmotu-ship-it",
+   "version": "3.1",
+   "category": "weather",
+   "description": "Auto day/night cycle with 5 Sun styles, night Moon + Gravity Well physics, rain pool, storm cracks and liquid glass. No internet or GPS required.",
+   "file": "plugins/weather-gravity-well-cyberpunk/Weather_Effects.json",
+   "size": 52041,
+   "sha256": "9332820e5d814fdbf5bf2c9edeebfce9b88a4a1fd78fa7f4a9248aa097ec4e3e",
    "network": false,
    "review": false
   }
