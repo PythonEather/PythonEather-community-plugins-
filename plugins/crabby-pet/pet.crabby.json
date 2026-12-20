@@ -1,0 +1,73 @@
+{
+  "id": "pet.crabby",
+  "name": "Crabby Pet",
+  "icon": "🦀",
+  "version": "1.0",
+  "author": "Ethan",
+  "description": "A little pixel critter that floats over your keyboard. It bobs, blinks, wiggles its legs, waves, hops when you type and falls asleep when you stop.",
+  "permissions": [
+    "read_text"
+  ],
+  "config": [
+    {
+      "id": "size",
+      "title": "Size",
+      "type": "slider",
+      "min": 2,
+      "max": 7,
+      "step": 1,
+      "default": 4,
+      "description": "Pixel size in dp. 4 is about 48 x 32 dp"
+    },
+    {
+      "id": "speed",
+      "title": "Float speed",
+      "type": "slider",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "id": "follow",
+      "title": "Drift toward the keys you type",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "sleepy",
+      "title": "Fall asleep when idle",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "sleepAfter",
+      "title": "Sleep after (seconds)",
+      "type": "slider",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "default": 20,
+      "showIf": "sleepy"
+    },
+    {
+      "id": "tilt",
+      "title": "Lean while moving",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "shadow",
+      "title": "Shadow",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "color",
+      "title": "Body color",
+      "type": "color",
+      "default": "#DA7757"
+    }
+  ],
+  "script": "\/\/ ---------- sprite: 12 x 8 grid ----------\n\/\/ '#' body, 'W' belly\/spout highlight, 'E' eye, 'e' closed eye\nvar COLS = 12, ROWS = 8;\n\nfunction buildCrabby(arm, leg, eyes, look) {\n  var g = [], r, c;\n  for (r = 0; r < ROWS; r++) { g.push([]); for (c = 0; c < COLS; c++) g[r].push(\".\"); }\n  function fill(row, c0, c1, ch) { for (var i = c0; i <= c1; i++) g[row][i] = ch; }\n\n  \/\/ body: 8 wide, 6 tall\n  for (r = 0; r <= 5; r++) fill(r, 2, 9, \"#\");\n\n  \/\/ arms (0 flat, 1 left up, 2 right up, 3 both up)\n  var leftUp = (arm === 1 || arm === 3), rightUp = (arm === 4 || arm === 3);\n  if (leftUp) { fill(1, 0, 1, \"#\"); fill(2, 0, 1, \"#\"); }\n  else { fill(2, 0, 1, \"#\"); fill(3, 0, 1, \"#\"); }\n  if (rightUp) { fill(1, 10, 11, \"#\"); fill(2, 10, 11, \"#\"); }\n  else { fill(2, 10, 11, \"#\"); fill(3, 10, 11, \"#\"); }\n\n  \/\/ legs: 2, 4, 7, 9\n  var outer = new Array(2, 9);\n  var inner = new Array(4, 7);\n  for (var i = 0; i < 2; i++) {\n    g[6][outer[i]] = \"#\";\n    g[6][inner[i]] = \"#\";\n    if (leg !== 1) g[7][outer[i]] = \"#\";\n    if (leg !== 2) g[7][inner[i]] = \"#\";\n  }\n\n  \/\/ eyes\n  var e1 = 3 + look, e2 = 8 + look;\n  g[1][e1] = eyes ? \"E\" : \"e\";\n  g[1][e2] = eyes ? \"E\" : \"e\";\n\n  var out = [];\n  for (r = 0; r < ROWS; r++) out.push(g[r].join(\"\"));\n  return out;\n}\n\nfunction buildDeepSeek(arm, leg, eyes, look) {\n  var g = [], r, c;\n  for (r = 0; r < ROWS; r++) { g.push([]); for (c = 0; c < COLS; c++) g[r].push(\".\"); }\n  function fill(row, c0, c1, ch) { for (var i = c0; i <= c1; i++) g[row][i] = ch; }\n\n  \/\/ water spout on top (cheers higher when typing\/waving!)\n  if (arm === 3) {\n    g[0][5] = \"W\"; g[0][7] = \"W\";\n    g[1][6] = \"W\";\n  } else if (arm === 1 || arm === 2) {\n    g[1][5] = \"W\"; g[1][6] = \"W\";\n  } else {\n    g[1][6] = \"W\";\n  }\n\n  \/\/ whale rounded head & body\n  fill(2, 4, 9, \"#\");\n  fill(3, 3, 10, \"#\");\n  fill(4, 3, 10, \"#\");\n  fill(5, 3, 10, \"#\");\n  \/\/ lighter underbelly\n  fill(6, 4, 9, \"W\");\n\n  \/\/ tail fin on the left (wiggles with leg\/arm phase)\n  var tailUp = (leg === 1 || arm === 1 || arm === 3);\n  if (tailUp) {\n    g[2][0] = \"#\"; g[2][2] = \"#\";\n    g[3][0] = \"#\"; g[3][1] = \"#\"; g[3][2] = \"#\";\n    g[4][1] = \"#\"; g[4][2] = \"#\";\n  } else {\n    g[3][0] = \"#\"; g[3][2] = \"#\";\n    g[4][0] = \"#\"; g[4][1] = \"#\"; g[4][2] = \"#\";\n    g[5][1] = \"#\"; g[5][2] = \"#\";\n  }\n\n  \/\/ bottom flipper (wiggles gently)\n  if (leg === 2) {\n    g[7][6] = \"#\"; g[7][7] = \"#\";\n  } else {\n    g[7][5] = \"#\"; g[7][6] = \"#\";\n  }\n\n  \/\/ single side-profile eye on the right face\n  var ex = clamp(8 + look, 7, 9);\n  g[4][ex] = eyes ? \"E\" : \"e\";\n\n  var out = [];\n  for (r = 0; r < ROWS; r++) out.push(g[r].join(\"\"));\n  return out;\n}\n\nvar cache = {};\nfunction sprite(skin, arm, leg, eyes, look) {\n  var k = skin + \"_\" + arm + \"\" + leg + (eyes ? 1 : 0) + (look + 1);\n  if (!cache[k]) {\n    cache[k] = (skin === \"deepseek\")\n      ? buildDeepSeek(arm, leg, eyes, look)\n      : buildCrabby(arm, leg, eyes, look);\n  }\n  return cache[k];\n}\n\n\/\/ ---------- settings ----------\nvar C = { skin: \"crabby\", size: 4, speed: 5, follow: true, sleepy: true, sleepAfter: 20, tilt: true, shadow: true, color: \"\" };\nvar palette = { \"#\": \"#DA7757\", \"W\": \"#A8C5FF\", \"E\": \"#141414\", \"e\": \"#A8532F\" };\n\nfunction shade(hex, factor) {\n  var m = \/^#?([0-9a-f]{6})$\/i.exec(hex || \"\");\n  if (!m) return \"#A8532F\";\n  var n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;\n  function d(v) { v = clamp(Math.round(v * factor), 0, 255); return (v < 16 ? \"0\" : \"\") + v.toString(16); }\n  return \"#\" + d(r) + d(g) + d(b);\n}\n\nfunction loadCfg() {\n  var c = {};\n  try { c = kb.config() || {}; } catch (err) { c = {}; }\n  C.skin = (c.skin === \"deepseek\") ? \"deepseek\" : \"crabby\";\n  C.size = Number(c.size) || 4;\n  C.speed = Number(c.speed) || 5;\n  C.follow = c.follow !== false;\n  C.sleepy = c.sleepy !== false;\n  C.sleepAfter = Number(c.sleepAfter) || 20;\n  C.tilt = c.tilt !== false;\n  C.shadow = c.shadow !== false;\n\n  var defaultCol = (C.skin === \"deepseek\") ? \"#4D6BFE\" : \"#DA7757\";\n  var rawCol = (c.color && \/^#?[0-9a-f]{6}$\/i.test(c.color)) ? c.color : defaultCol;\n  if (rawCol.charAt(0) !== \"#\") rawCol = \"#\" + rawCol;\n  C.color = rawCol;\n\n  palette = {\n    \"#\": C.color,\n    \"W\": (C.skin === \"deepseek\") ? \"#BCE0FF\" : shade(C.color, 1.25),\n    \"E\": \"#141414\",\n    \"e\": shade(C.color, 0.65)\n  };\n}\n\n\/\/ ---------- state ----------\nvar t = 0;\nvar px = 0, py = 0, vx = 0, vy = 0;\nvar tx = 0, ty = 0, nextWander = 0;\nvar hopY = 0, hopV = 0;\nvar legPh = 0;\nvar lastAct = 0;\nvar blinkAt = 2, blinkEnd = 0;\nvar waveAt = 6, waveEnd = 0;\nvar cheerEnd = 0;\nvar lookX = null, lookEnd = 0;\nvar kw = 0, kh = 0, sizeCheck = 0;\nvar placed = false;\n\nfunction clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }\nfunction rnd(a, b) { return a + Math.random() * (b - a); }\n\nfunction bounds() {\n  var w = COLS * C.size, h = ROWS * C.size;\n  return { x0: w \/ 2 + 6, x1: kw - w \/ 2 - 6, y0: h \/ 2 + 6, y1: kh - h \/ 2 - 6 };\n}\n\nfunction wander() {\n  var b = bounds();\n  tx = rnd(b.x0, Math.max(b.x0 + 1, b.x1));\n  ty = rnd(b.y0, Math.max(b.y0 + 1, b.y1));\n  nextWander = t + rnd(2.5, 6);\n}\n\nloadCfg();\nkb.on(\"option\", function () { loadCfg(); });\n\nkb.on(\"press\", function (e) {\n  try {\n    lastAct = t;\n    hopV = -160;\n    cheerEnd = t + 0.25;\n    var r = e && e.label ? kb.keyRect(e.label) : null;\n    if (r) {\n      lookX = r.x + r.w \/ 2; lookEnd = t + 0.9;\n      if (C.follow) {\n        var b = bounds();\n        tx = clamp(px + (r.x + r.w \/ 2 - px) * 0.35, b.x0, b.x1);\n        ty = clamp(r.y - (ROWS * C.size) \/ 2 - 8, b.y0, b.y1);\n        nextWander = t + 3;\n      }\n    }\n  } catch (err) { \/* never break typing *\/ }\n});\n\nkb.on(\"show\", function () { lastAct = t; });\n\nkb.on(\"frame\", function (dtMs) {\n  var dt = Math.min(dtMs, 50) \/ 1000;\n  t += dt;\n\n  if (t >= sizeCheck) {\n    var s = kb.keyboardSize();\n    kw = s.width; kh = s.height;\n    sizeCheck = t + 0.5;\n  }\n  if (kw < 60 || kh < 40) return;\n\n  var W = COLS * C.size, H = ROWS * C.size;\n  var b = bounds();\n\n  if (!placed) {\n    px = kw * 0.5; py = kh * 0.35; tx = px; ty = py;\n    lastAct = t; placed = true;\n    wander();\n  }\n\n  var sleeping = C.sleepy && (t - lastAct > C.sleepAfter);\n\n  if (!sleeping && t >= nextWander) wander();\n  tx = clamp(tx, b.x0, b.x1); ty = clamp(ty, b.y0, b.y1);\n\n  var k = 5 * Math.pow(C.speed \/ 5, 2);\n  if (sleeping) { vx *= 0.9; vy *= 0.9; }\n  else {\n    vx += (k * (tx - px) - 2 * Math.sqrt(k) * vx) * dt;\n    vy += (k * (ty - py) - 2 * Math.sqrt(k) * vy) * dt;\n  }\n  px += vx * dt; py += vy * dt;\n\n  hopV += 900 * dt; hopY += hopV * dt;\n  if (hopY > 0) { hopY = 0; hopV = 0; }\n\n  var bob = Math.sin(t * (sleeping ? 1.1 : 2.4)) * C.size * (sleeping ? 0.5 : 0.8);\n\n  var eyesOpen = true;\n  if (sleeping) eyesOpen = false;\n  else {\n    if (t >= blinkAt) { blinkEnd = t + 0.12; blinkAt = t + rnd(2, 5); }\n    if (t < blinkEnd) eyesOpen = false;\n  }\n\n  var arm = 0;\n  if (!sleeping) {\n    if (t >= waveAt) { waveEnd = t + 1.2; waveAt = t + rnd(6, 11); }\n    if (t < cheerEnd) arm = 3;\n    else if (t < waveEnd) arm = (Math.floor(t * 6) % 2 === 0) ? 1 : 2;\n  }\n\n  var speedMag = Math.sqrt(vx * vx + vy * vy);\n  var leg = 0;\n  if (!sleeping) {\n    legPh += dt * (3.5 + Math.min(speedMag \/ 25, 8));\n    var legSeq = new Array(0, 1, 0, 2);\n    leg = legSeq[Math.floor(legPh) % 4];\n  }\n\n  var look = 0;\n  if (!sleeping) {\n    if (lookX !== null && t < lookEnd) {\n      var ddx = lookX - px;\n      look = ddx > W * 0.6 ? 1 : (ddx < -W * 0.6 ? -1 : 0);\n    } else if (Math.abs(vx) > 12) look = vx > 0 ? 1 : -1;\n  }\n\n  var drawX = px - W \/ 2, drawY = py - H \/ 2 + bob + hopY;\n  var items = [];\n\n  if (C.shadow) {\n    var lift = clamp(-(bob + hopY) \/ (H), -0.3, 1);\n    var sw = W * 0.7 * (1 - lift * 0.35);\n    items.push({\n      type: \"circle\", x: px - sw \/ 2, y: py + H \/ 2 + C.size * 2.2, w: sw, h: C.size * 1.6,\n      color: \"#000000\", alpha: 0.18 * (1 - lift * 0.4)\n    });\n  }\n\n  items.push({\n    type: \"pixels\", x: drawX, y: drawY, scale: C.size,\n    rows: sprite(C.skin, arm, leg, eyesOpen, look), palette: palette,\n    rotation: C.tilt ? clamp(vx * 0.05, -7, 7) : 0\n  });\n\n  if (sleeping) {\n    for (var i = 0; i < 3; i++) {\n      var ph = ((t * 0.5) + i \/ 3) % 1;\n      items.push({\n        type: \"text\", text: \"z\", size: C.size * (2 + i * 0.6), color: \"#FFFFFF\",\n        bold: true, alpha: Math.sin(ph * Math.PI) * 0.9,\n        x: drawX + W * 0.85 + ph * C.size * 3, y: drawY - ph * C.size * 5\n      });\n    }\n  }\n\n  kb.overlay(items);\n}); "
+}

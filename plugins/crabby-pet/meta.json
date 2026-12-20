@@ -1,0 +1,9 @@
+{
+  "name": "Crabby Pet",
+  "author": "Ethan",
+  "github": "PythonEather",
+  "version": "1.0",
+  "category": "other",
+  "description": "A little pixel crab that floats and animates on your keyboard.",
+  "file": "pet.crabby.json"
+}
