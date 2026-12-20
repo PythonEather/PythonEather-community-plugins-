@@ -27,6 +27,9 @@ SECRETS = [r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}", r"sk-[A-Za-
 # these only set a flag the app shows next to the plugin
 NET = [r"https?://", r"XMLHttpRequest", r"\bfetch\s*\(", r"WebSocket"]
 CODE = [r"\beval\s*\(", r"new\s+Function\s*\(", r"loadstring\s*\(", r"os\.execute", r"io\.popen"]
+# what people leave in the author field when they never filled it in (the app refuses the same words)
+PLACEHOLDER_AUTHORS = {"me", "i", "author", "unknown", "anonymous", "your name", "name", "user", "none", "n/a", "\u044f", "\u0430\u0432\u0442\u043e\u0440"}
+MIN_DESCRIPTION = 20
 
 def zip_sources(path):
     """The text files of a plugin zip as {name: bytes}. Raises ValueError for a zip that is unsafe or too big."""
@@ -114,6 +117,10 @@ def check(slug):
         errs.append("category must be one of: " + ", ".join(sorted(CATEGORIES)))
     if len(meta["name"]) > 40 or len(meta["description"]) > 200:
         errs.append("name is at most 40 characters and description at most 200")
+    if len(meta["description"].strip()) < MIN_DESCRIPTION:
+        errs.append("description is at least %d characters: say what the plugin does" % MIN_DESCRIPTION)
+    if len(meta["author"].strip()) < 2 or meta["author"].strip().lower() in PLACEHOLDER_AUTHORS:
+        errs.append("author must be your real name or nickname, not a placeholder like \"%s\"" % meta["author"].strip()[:20])
     fp = os.path.join(d, meta["file"])
     if os.path.dirname(meta["file"]) or os.path.splitext(fp)[1].lower() not in EXT:
         errs.append("file must sit in the folder and end in " + ", ".join(sorted(EXT)))

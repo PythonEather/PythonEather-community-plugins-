@@ -4,7 +4,7 @@
   "github": "your-github-username",
   "version": "1.0",
   "category": "effects",
-  "description": "One line about what it does (200 characters at most).",
+  "description": "One line about what it does (20 to 200 characters).",
   "file": "my_plugin.json",
-  "min_app": "12.2.0beta81"
+  "min_app": "12.2.0"
 }
