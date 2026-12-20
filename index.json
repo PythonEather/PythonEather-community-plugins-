@@ -37,10 +37,10 @@
    "github": "wasifmotu-ship-it",
    "version": "3.1",
    "category": "weather",
-   "description": "Auto day/night cycle with 5 Sun styles, night Moon + Gravity Well physics, rain pool, storm cracks and liquid glass. No internet or GPS required.",
+   "description": "Merged Weather + Gravity Well plugin. Day = 4 Cyberpunk Sun styles + Classic v2.9 Vivid Sun (anchored at 0 key). Night = Large Moon + Gravity Well physics. Rain = thin tilted drops, bottom water pool",
    "file": "plugins/weather-gravity-well-cyberpunk/Weather_Effects.json",
-   "size": 52041,
-   "sha256": "9332820e5d814fdbf5bf2c9edeebfce9b88a4a1fd78fa7f4a9248aa097ec4e3e",
+   "size": 54801,
+   "sha256": "a70dc65918743e19ef79e54634af4c07241f6671934a56c65a31bd03c2cc826c",
    "network": false,
    "review": false
   }
