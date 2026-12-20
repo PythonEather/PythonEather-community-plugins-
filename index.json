@@ -1,5 +1,20 @@
 {
  "v": 1,
- "count": 0,
- "plugins": []
+ "count": 1,
+ "plugins": [
+  {
+   "id": "crabby-pet",
+   "name": "Crabby Pet",
+   "author": "Ethan",
+   "github": "PythonEather",
+   "version": "1.0",
+   "category": "other",
+   "description": "A little pixel crab that floats and animates on your keyboard.",
+   "file": "plugins/crabby-pet/pet.crabby.json",
+   "size": 10437,
+   "sha256": "26b94d62935f1083a456f76c5e98ec4f38bf6fff0ce8d7584154bc9d3a9f4f5c",
+   "network": false,
+   "review": false
+  }
+ ]
 }
