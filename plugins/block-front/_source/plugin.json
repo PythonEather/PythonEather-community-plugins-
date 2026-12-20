@@ -1,0 +1,13 @@
+{
+  "id": "game.block_front",
+  "name": "Block Front",
+  "version": "0.3.0",
+  "icon": "🪖",
+  "author": "PythonEather",
+  "description": "Low-poly 3D team shooter: US vs RU conquest with AI bots, a drivable Leopard 2A8, T-90M and Bradley armor, Apache and Ka-52 helicopters, Stinger lock-on, plus rifles, sniper and RPG.",
+  "permissions": ["screen"],
+  "display": "landscape",
+  "callBudgetMs": 6000,
+  "scriptEngine": "lua",
+  "main": "main.lua"
+}
