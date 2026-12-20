@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Builds index.json from plugins/<slug>/ and checks every plugin on the way.
+
+  python3 tools/build_index.py          writes index.json
+  python3 tools/build_index.py --check  only checks (exit 1 on a problem)
+
+A plugin folder holds meta.json, the plugin file named in meta.json ("file": a .json, .js, .lua or .zip),
+and optionally screenshot.png. Folders starting with _ or . are skipped.
+"""
+import hashlib, json, os, re, sys, zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUGINS = os.path.join(ROOT, "plugins")
+MAX_FILE = 2 * 1024 * 1024
+MAX_SHOT = 1024 * 1024
+CATEGORIES = {"weather", "effects", "games", "themes", "tools", "other"}
+EXT = {".json", ".js", ".lua", ".zip"}
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
+# a private key or token inside a plugin is a hard stop
+SECRETS = [r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}", r"sk-[A-Za-z0-9]{20,}", r"AIza[0-9A-Za-z_-]{30,}",
+           r"AKIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"xox[baprs]-[A-Za-z0-9-]{10,}"]
+# these only set a flag the app shows next to the plugin
+NET = [r"https?://", r"XMLHttpRequest", r"\bfetch\s*\(", r"WebSocket"]
+CODE = [r"\beval\s*\(", r"new\s+Function\s*\(", r"loadstring\s*\(", r"os\.execute", r"io\.popen"]
+
+def texts(path):
+    """The text of the plugin file; for a zip, of every text file inside it."""
+    if path.endswith(".zip"):
+        out = []
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            if "plugin.json" not in names:
+                raise ValueError("zip has no plugin.json at its top level")
+            for n in names:
+                if n.endswith((".json", ".js", ".lua", ".glsl", ".frag", ".vert", ".txt")):
+                    out.append(z.read(n).decode("utf-8", "replace"))
+        return "\n".join(out)
+    with open(path, encoding="utf-8") as f:
+        t = f.read()
+    if path.endswith(".json"):
+        json.loads(t)
+    return t
+
+def check(slug):
+    d = os.path.join(PLUGINS, slug)
+    errs, flags = [], []
+    mp = os.path.join(d, "meta.json")
+    if not SLUG.match(slug):
+        errs.append("folder name must be lower case letters, digits and - (2 to 41 characters)")
+    if not os.path.isfile(mp):
+        return None, ["meta.json is missing"]
+    try:
+        meta = json.load(open(mp, encoding="utf-8"))
+    except Exception as e:
+        return None, ["meta.json is not valid JSON: %s" % e]
+    for k in ("name", "author", "version", "category", "description", "file"):
+        if not isinstance(meta.get(k), str) or not meta[k].strip():
+            errs.append("meta.json needs \"%s\"" % k)
+    if errs:
+        return None, errs
+    if meta["category"] not in CATEGORIES:
+        errs.append("category must be one of: " + ", ".join(sorted(CATEGORIES)))
+    if len(meta["name"]) > 40 or len(meta["description"]) > 200:
+        errs.append("name is at most 40 characters and description at most 200")
+    fp = os.path.join(d, meta["file"])
+    if os.path.dirname(meta["file"]) or os.path.splitext(fp)[1].lower() not in EXT:
+        errs.append("file must sit in the folder and end in " + ", ".join(sorted(EXT)))
+    elif not os.path.isfile(fp):
+        errs.append("file %s is missing" % meta["file"])
+    if errs:
+        return None, errs
+    size = os.path.getsize(fp)
+    if size > MAX_FILE:
+        errs.append("plugin file is over 2 MB")
+    try:
+        t = texts(fp)
+    except Exception as e:
+        return None, errs + ["plugin file is not valid: %s" % e]
+    for p in SECRETS:
+        if re.search(p, t):
+            errs.append("looks like a private key or token is inside the plugin (%s)" % p[:12])
+    network = any(re.search(p, t) for p in NET)
+    code = any(re.search(p, t) for p in CODE)
+    if code:
+        flags.append("runs dynamic code (eval or similar): review by hand")
+    shot = os.path.join(d, "screenshot.png")
+    has_shot = os.path.isfile(shot)
+    if has_shot and os.path.getsize(shot) > MAX_SHOT:
+        errs.append("screenshot.png is over 1 MB")
+    if errs:
+        return None, errs
+    entry = {
+        "id": slug, "name": meta["name"].strip(), "author": meta["author"].strip(), "version": meta["version"].strip(),
+        "category": meta["category"], "description": meta["description"].strip(),
+        "file": "plugins/%s/%s" % (slug, meta["file"]), "size": size,
+        "sha256": hashlib.sha256(open(fp, "rb").read()).hexdigest(),
+        "network": network, "review": code,
+    }
+    if has_shot:
+        entry["screenshot"] = "plugins/%s/screenshot.png" % slug
+    if isinstance(meta.get("min_app"), str):
+        entry["min_app"] = meta["min_app"]
+    return entry, flags
+
+def main():
+    only_check = "--check" in sys.argv
+    entries, bad = [], 0
+    for slug in sorted(os.listdir(PLUGINS)) if os.path.isdir(PLUGINS) else []:
+        if slug.startswith(("_", ".")) or not os.path.isdir(os.path.join(PLUGINS, slug)):
+            continue
+        entry, notes = check(slug)
+        if entry is None:
+            bad += 1
+            for n in notes:
+                print("ERROR %s: %s" % (slug, n))
+            continue
+        for n in notes:
+            print("NOTE  %s: %s" % (slug, n))
+        entries.append(entry)
+        print("ok    %s v%s (%d KB%s)" % (slug, entry["version"], entry["size"] // 1024, ", network" if entry["network"] else ""))
+    if bad:
+        print("%d plugin(s) failed" % bad)
+        sys.exit(1)
+    if only_check:
+        return
+    index = {"v": 1, "count": len(entries), "plugins": entries}
+    with open(os.path.join(ROOT, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    print("index.json written: %d plugin(s)" % len(entries))
+
+if __name__ == "__main__":
+    main()

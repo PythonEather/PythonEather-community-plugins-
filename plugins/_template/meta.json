@@ -1,0 +1,9 @@
+{
+  "name": "My plugin",
+  "author": "your name",
+  "version": "1.0",
+  "category": "effects",
+  "description": "One line about what it does (200 characters at most).",
+  "file": "my_plugin.json",
+  "min_app": "12.2.0beta81"
+}

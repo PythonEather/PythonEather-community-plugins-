@@ -1,0 +1,33 @@
+name: Catalog
+
+# Every pull request is checked. On main the check runs again and index.json is rebuilt and committed.
+on:
+  pull_request:
+    paths: ["plugins/**", "tools/**"]
+  push:
+    branches: [main]
+    paths: ["plugins/**", "tools/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the plugins
+        run: python3 tools/build_index.py --check
+      - name: Rebuild index.json
+        if: github.event_name == 'push'
+        run: |
+          python3 tools/build_index.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Rebuild index.json"
+          git push
