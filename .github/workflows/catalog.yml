@@ -24,6 +24,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           BASE_REF: origin/${{ github.base_ref }}
         run: |
           # the rule and the checker come from the base branch, so a pull request cannot edit what it is checked by

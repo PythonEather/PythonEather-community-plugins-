@@ -13,6 +13,12 @@ import json, os, re, subprocess, sys
 
 MAINTAINER = "pythoneather"
 author = os.environ.get("PR_AUTHOR", "").strip().lower()
+BOT = "github-actions[bot]"
+# a plugin sent from the app is opened by the Actions bot; the real sender is the first line of the bot's PR body
+if author == BOT:
+    m = re.match(r"From issue #\d+, sent from the app by @([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\.", os.environ.get("PR_BODY", ""))
+    if m:
+        author = m.group(1).lower()
 base = os.environ.get("BASE_REF", "origin/main")
 
 def git(*args):
