@@ -1,6 +1,7 @@
 {
   "name": "My plugin",
   "author": "your name",
+  "github": "your-github-username",
   "version": "1.0",
   "category": "effects",
   "description": "One line about what it does (200 characters at most).",

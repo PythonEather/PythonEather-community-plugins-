@@ -3,7 +3,6 @@ name: Catalog
 # Every pull request is checked. On main the check runs again and index.json is rebuilt and committed.
 on:
   pull_request:
-    paths: ["plugins/**", "tools/**"]
   push:
     branches: [main]
     paths: ["plugins/**", "tools/**"]
@@ -16,9 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Who may change what (pull requests only)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          # the rule and the checker come from the base branch, so a pull request cannot edit what it is checked by
+          git show "$BASE_REF:tools/owner_check.py" > /tmp/owner_check.py
+          python3 /tmp/owner_check.py
+          git checkout "$BASE_REF" -- tools
       - name: Check the plugins
         run: python3 tools/build_index.py --check
       - name: Rebuild index.json

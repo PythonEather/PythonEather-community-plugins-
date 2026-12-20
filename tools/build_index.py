@@ -53,11 +53,13 @@ def check(slug):
         meta = json.load(open(mp, encoding="utf-8"))
     except Exception as e:
         return None, ["meta.json is not valid JSON: %s" % e]
-    for k in ("name", "author", "version", "category", "description", "file"):
+    for k in ("name", "author", "github", "version", "category", "description", "file"):
         if not isinstance(meta.get(k), str) or not meta[k].strip():
             errs.append("meta.json needs \"%s\"" % k)
     if errs:
         return None, errs
+    if not re.match(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$", meta["github"].strip()):
+        errs.append("\"github\" must be a GitHub user name (letters, digits and -)")
     if meta["category"] not in CATEGORIES:
         errs.append("category must be one of: " + ", ".join(sorted(CATEGORIES)))
     if len(meta["name"]) > 40 or len(meta["description"]) > 200:
@@ -90,7 +92,7 @@ def check(slug):
     if errs:
         return None, errs
     entry = {
-        "id": slug, "name": meta["name"].strip(), "author": meta["author"].strip(), "version": meta["version"].strip(),
+        "id": slug, "name": meta["name"].strip(), "author": meta["author"].strip(), "github": meta["github"].strip(), "version": meta["version"].strip(),
         "category": meta["category"], "description": meta["description"].strip(),
         "file": "plugins/%s/%s" % (slug, meta["file"]), "size": size,
         "sha256": hashlib.sha256(open(fp, "rb").read()).hexdigest(),
