@@ -13,12 +13,15 @@ What it does:
 
 Nothing from the issue is ever put into a shell command. The maintainer still presses Merge.
 """
-import json, os, re, subprocess, sys, urllib.parse, urllib.request
+import json, os, re, shutil, subprocess, sys, urllib.parse, urllib.request, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_index  # the same limits and the same zip reading as the check
 
-MAX_FILE = 2 * 1024 * 1024
+MAX_FILE = build_index.MAX_FILE
+MAX_ZIP = build_index.MAX_ZIP
 EXT = {".json", ".js", ".lua", ".zip"}
 CATEGORIES = {"weather", "effects", "games", "themes", "tools", "other"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
@@ -93,11 +96,11 @@ def download(url):
     req = urllib.request.Request(url, headers={"User-Agent": "catalog-bot"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read(MAX_FILE + 1)
+            data = r.read(MAX_ZIP + 1)
     except Exception as e:
         raise Reject("I could not download the attached file (%s)." % type(e).__name__)
-    if len(data) > MAX_FILE:
-        raise Reject("The plugin file is over 2 MB.")
+    if len(data) > MAX_ZIP:
+        raise Reject("The plugin file is over %d MB." % (MAX_ZIP // (1024 * 1024)))
     if not data:
         raise Reject("The attached file is empty.")
     return data
@@ -127,6 +130,8 @@ def main():
             except Exception:
                 raise Reject("The attached `.txt` is not JSON. A `.js` or `.lua` plugin has to be attached as a `.zip` with a `plugin.json` at its top.")
             fname = os.path.splitext(fname)[0] + ".json"
+        if not fname.lower().endswith(".zip") and len(data) > MAX_FILE:
+            raise Reject("A single plugin file can be 2 MB at most. A plugin with more in it goes into a `.zip` (up to %d MB)." % (MAX_ZIP // (1024 * 1024)))
         slug = slug_of(meta["name"])
         if not SLUG.match(slug):
             raise Reject("I cannot make a folder name from \"%s\"." % meta["name"][:40])
@@ -159,6 +164,23 @@ def main():
         with open(mp, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=2, ensure_ascii=False)
             f.write("\n")
+        # a zip comes with its text files in _source/, so the pull request shows what is inside it
+        src = os.path.join(folder, build_index.SRC_DIR)
+        shutil.rmtree(src, ignore_errors=True)
+        others = []
+        if fname.lower().endswith(".zip"):
+            try:
+                srcs = build_index.zip_sources(os.path.join(folder, fname))
+                with zipfile.ZipFile(os.path.join(folder, fname)) as z:
+                    others = ["%s (%d KB)" % (i.filename, max(1, i.file_size // 1024)) for i in z.infolist()
+                              if not i.is_dir() and i.filename not in srcs][:15]
+            except Exception as e:
+                raise Reject("The `.zip` is not valid: %s." % e)
+            for n, b in srcs.items():
+                dest = os.path.join(src, *n.split("/"))
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest, "wb") as f:
+                    f.write(b)
         git("add", "-A", "plugins/" + slug)
         if run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
             raise Reject("`%s` is already listed with exactly this file and these details, so there is nothing to change." % slug)
@@ -189,6 +211,8 @@ def main():
             "",
             "**Checks run by the bot** (the same rules as the Catalog check):",
             fence("\n".join(mine) or "ok"),
+            *(["", "**A zip:** its text files are in `plugins/%s/_source/`, so you can read them in Files changed (the check makes sure they match the zip)." % slug] if fname.lower().endswith(".zip") else []),
+            *(["Other files inside (not text): " + ", ".join("`%s`" % o for o in others)] if others else []),
             *(["", *["- " + n for n in notes]] if notes else []),
             "",
             "Open **Files changed**, read the plugin (look for network calls and `eval`), then merge. Merging closes the issue.",

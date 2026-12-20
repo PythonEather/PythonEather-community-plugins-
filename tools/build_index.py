@@ -5,13 +5,18 @@
   python3 tools/build_index.py --check  only checks (exit 1 on a problem)
 
 A plugin folder holds meta.json, the plugin file named in meta.json ("file": a .json, .js, .lua or .zip),
-and optionally screenshot.png. Folders starting with _ or . are skipped.
+optionally screenshot.png, and for a .zip a _source/ folder with the text files of the zip. Folders starting with _ or . are skipped.
 """
 import hashlib, json, os, re, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = os.path.join(ROOT, "plugins")
-MAX_FILE = 2 * 1024 * 1024
+MAX_FILE = 2 * 1024 * 1024          # one .json, .js or .lua file, and every text file inside a zip
+MAX_ZIP = 20 * 1024 * 1024          # a .zip plugin (models, textures and so on)
+MAX_UNPACKED = 100 * 1024 * 1024    # a zip that is bigger than this once unpacked is refused (zip bomb)
+MAX_ENTRIES = 2000
+SRC_EXT = (".json", ".js", ".lua", ".glsl", ".frag", ".vert", ".txt")
+SRC_DIR = "_source"                 # next to a zip: its text files, so the maintainer can read them in "Files changed"
 MAX_SHOT = 1024 * 1024
 CATEGORIES = {"weather", "effects", "games", "themes", "tools", "other"}
 EXT = {".json", ".js", ".lua", ".zip"}
@@ -23,18 +28,48 @@ SECRETS = [r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}", r"sk-[A-Za-
 NET = [r"https?://", r"XMLHttpRequest", r"\bfetch\s*\(", r"WebSocket"]
 CODE = [r"\beval\s*\(", r"new\s+Function\s*\(", r"loadstring\s*\(", r"os\.execute", r"io\.popen"]
 
+def zip_sources(path):
+    """The text files of a plugin zip as {name: bytes}. Raises ValueError for a zip that is unsafe or too big."""
+    out, total = {}, 0
+    with zipfile.ZipFile(path) as z:
+        infos = z.infolist()
+        if len(infos) > MAX_ENTRIES:
+            raise ValueError("zip has more than %d files" % MAX_ENTRIES)
+        if sum(i.file_size for i in infos) > MAX_UNPACKED:
+            raise ValueError("zip is over 100 MB when unpacked")
+        if "plugin.json" not in [i.filename for i in infos]:
+            raise ValueError("zip has no plugin.json at its top level")
+        for i in infos:
+            n = i.filename
+            if i.is_dir():
+                continue
+            if n.startswith("/") or "\\" in n or n != os.path.normpath(n).replace(os.sep, "/") or ".." in n.split("/"):
+                raise ValueError("zip has an unsafe file name: %r" % n)
+            if n.lower().endswith(SRC_EXT):
+                with z.open(i) as f:
+                    data = f.read(MAX_FILE + 1)
+                if len(data) > MAX_FILE:
+                    raise ValueError("%s is over 2 MB" % n)
+                total += len(data)
+                if total > MAX_UNPACKED:
+                    raise ValueError("the text files of the zip are over 100 MB")
+                out[n] = data
+    return out
+
+def source_dir_files(d):
+    """What is in plugins/<slug>/_source/ as {relative name: bytes}."""
+    out = {}
+    root = os.path.join(d, SRC_DIR)
+    for base, _, files in os.walk(root):
+        for f in files:
+            p = os.path.join(base, f)
+            out[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, "rb").read()
+    return out
+
 def texts(path):
     """The text of the plugin file; for a zip, of every text file inside it."""
     if path.endswith(".zip"):
-        out = []
-        with zipfile.ZipFile(path) as z:
-            names = z.namelist()
-            if "plugin.json" not in names:
-                raise ValueError("zip has no plugin.json at its top level")
-            for n in names:
-                if n.endswith((".json", ".js", ".lua", ".glsl", ".frag", ".vert", ".txt")):
-                    out.append(z.read(n).decode("utf-8", "replace"))
-        return "\n".join(out)
+        return "\n".join(b.decode("utf-8", "replace") for b in zip_sources(path).values())
     with open(path, encoding="utf-8") as f:
         t = f.read()
     if path.endswith(".json"):
@@ -72,12 +107,19 @@ def check(slug):
     if errs:
         return None, errs
     size = os.path.getsize(fp)
-    if size > MAX_FILE:
-        errs.append("plugin file is over 2 MB")
+    is_zip = fp.lower().endswith(".zip")
+    if size > (MAX_ZIP if is_zip else MAX_FILE):
+        errs.append("plugin file is over %d MB" % ((MAX_ZIP if is_zip else MAX_FILE) // (1024 * 1024)))
     try:
         t = texts(fp)
     except Exception as e:
         return None, errs + ["plugin file is not valid: %s" % e]
+    if is_zip:
+        # the text files of a zip must sit next to it in _source/, byte for byte, so a reader of the pull request sees what the zip holds
+        if source_dir_files(d) != zip_sources(fp):
+            errs.append("%s/ must hold exactly the text files of the zip (the bot makes it, do not edit it by hand)" % SRC_DIR)
+    elif os.path.isdir(os.path.join(d, SRC_DIR)):
+        errs.append("%s/ is only for zip plugins" % SRC_DIR)
     for p in SECRETS:
         if re.search(p, t):
             errs.append("looks like a private key or token is inside the plugin (%s)" % p[:12])
