@@ -1,0 +1,12 @@
+{
+  "id": "my.key_notes",
+  "name": "Key notes",
+  "version": "1.0",
+  "author": "PocketKey",
+  "description": "Key sounds",
+  "icon": "🎵",
+  "permissions": [
+    "read_text"
+  ],
+  "script": "\/\/ Key notes: every key plays a note of a pentatonic scale.\nvar NOTES = [292, 294, 330, 392, 440, 523, 587, 659, 784, 880];\n\nkb.on(\"press\", function (e) {\n  if (e.type === \"character\") {\n    var n = e.label.toLowerCase().charCodeAt(0) % NOTES.length;\n    kb.tone(NOTES[n], 80, { volume: 0.35, wave: \"sine\" });\n  } else if (e.type === \"space\") {\n    kb.tone(196, 110, { volume: 0.35, wave: \"triangle\" });\n  } else if (e.type === \"backspace\") {\n    kb.tone(147, 70, { volume: 0.3, wave: \"square\" });\n  }\n});\n"
+}
