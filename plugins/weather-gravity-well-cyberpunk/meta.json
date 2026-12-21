@@ -2,8 +2,8 @@
   "name": "Weather & Gravity Well (Cyberpunk)",
   "author": "Wasif Khan",
   "github": "wasifmotu-ship-it",
-  "version": "3.1",
+  "version": "4.0",
   "category": "weather",
-  "description": "Merged Weather + Gravity Well plugin. Day = 4 Cyberpunk Sun styles + Classic v2.9 Vivid Sun (anchored at 0 key). Night = Large Moon + Gravity Well physics. Rain = thin tilted drops, bottom water pool ",
+  "description": "Auto day/night cycle with 5 Sun styles, night Moon + Gravity Well physics, rain pool, storm cracks and liquid glass. No internet or GPS required.",
   "file": "Weather_Effects.json"
 }
