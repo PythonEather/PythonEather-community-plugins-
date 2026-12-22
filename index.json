@@ -1,6 +1,6 @@
 {
  "v": 1,
- "count": 4,
+ "count": 5,
  "plugins": [
   {
    "id": "block-front",
@@ -58,6 +58,21 @@
    "sha256": "40b43aa0ea6dd298c5abd0124d54b1d15080a25142187969857da20d0b703f21",
    "network": false,
    "review": false
+  },
+  {
+   "id": "weather-gravity-well-pro-cyberpunk",
+   "name": "Weather & Gravity Well Pro (Cyberpunk)",
+   "author": "Wasif Khan",
+   "github": "PythonEather",
+   "version": "5.0",
+   "category": "weather",
+   "description": "v5.0 Pro: Full bugfix & ~100x bridge-call optimization (config/rect/color/size caching + zero-GC loops + QuickJS support), true 3D ellipse ripples & splashes, synced rain pool, centered moon craters &",
+   "file": "plugins/weather-gravity-well-pro-cyberpunk/Weather_Effects_v5.0.json",
+   "size": 66747,
+   "sha256": "d6f2629ca3fb1035ac6db739568d9e1501b5bae7da7ad58c924035373557cf7a",
+   "network": false,
+   "review": false,
+   "min_app": "12.2.0"
   }
  ]
 }
