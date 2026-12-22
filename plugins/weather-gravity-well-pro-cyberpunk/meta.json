@@ -1,0 +1,10 @@
+{
+  "name": "Weather & Gravity Well Pro (Cyberpunk)",
+  "author": "Wasif Khan",
+  "github": "PythonEather",
+  "version": "5.0",
+  "category": "weather",
+  "description": "v5.0 Pro: Full bugfix & ~100x bridge-call optimization (config/rect/color/size caching + zero-GC loops + QuickJS support), true 3D ellipse ripples & splashes, synced rain pool, centered moon craters &",
+  "file": "Weather_Effects_v5.0.json",
+  "min_app": "12.2.0"
+}
