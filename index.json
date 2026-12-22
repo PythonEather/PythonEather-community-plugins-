@@ -1,6 +1,6 @@
 {
  "v": 1,
- "count": 3,
+ "count": 4,
  "plugins": [
   {
    "id": "block-front",
@@ -29,6 +29,21 @@
    "sha256": "26b94d62935f1083a456f76c5e98ec4f38bf6fff0ce8d7584154bc9d3a9f4f5c",
    "network": false,
    "review": false
+  },
+  {
+   "id": "creeper-pet",
+   "name": "Creeper Pet",
+   "author": "pythoneather",
+   "github": "PythonEather",
+   "version": "5.7",
+   "category": "games",
+   "description": "A pixel creeper that walks around your keyboard, stomps real keys and now TALKS using your AI. Tap Talk, type something, and it answers in a speech bubble in its own voice. Feed it food or gunpowder (",
+   "file": "plugins/creeper-pet/creeper.pet.json",
+   "size": 319434,
+   "sha256": "c686d071a7a46c48100e0d22e3e9210b20245ad4d61674224a4a101d2cef418b",
+   "network": false,
+   "review": false,
+   "min_app": "12.2.0"
   },
   {
    "id": "weather-gravity-well-cyberpunk",
