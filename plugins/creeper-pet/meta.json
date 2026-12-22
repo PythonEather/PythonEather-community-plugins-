@@ -1,0 +1,10 @@
+{
+  "name": "Creeper Pet",
+  "author": "pythoneather",
+  "github": "PythonEather",
+  "version": "5.7",
+  "category": "games",
+  "description": "A pixel creeper that walks around your keyboard, stomps real keys and now TALKS using your AI. Tap Talk, type something, and it answers in a speech bubble in its own voice. Feed it food or gunpowder (",
+  "file": "creeper.pet.json",
+  "min_app": "12.2.0"
+}
