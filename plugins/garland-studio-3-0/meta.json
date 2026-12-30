@@ -1,0 +1,10 @@
+{
+  "name": "Garland Studio 3.0",
+  "author": "@matrix / Upgraded by Wasif",
+  "github": "wasifmotu-ship-it",
+  "version": "3.0",
+  "category": "effects",
+  "description": "🎄 Garland Studio 3.0 (High Performance Edition) — physics-based glowing garlands with exact key-position bounce, spacebar wave burst, shake-to-swing, 15 animation modes, 8 bulb shapes, 5 wire styles,",
+  "file": "Garland_Studio_v3.0.json",
+  "min_app": "12.3.0"
+}
