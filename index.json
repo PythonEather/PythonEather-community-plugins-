@@ -1,6 +1,6 @@
 {
  "v": 1,
- "count": 5,
+ "count": 6,
  "plugins": [
   {
    "id": "block-front",
@@ -44,6 +44,21 @@
    "network": false,
    "review": false,
    "min_app": "12.2.0"
+  },
+  {
+   "id": "garland-studio-3-0",
+   "name": "Garland Studio 3.0",
+   "author": "@matrix / Upgraded by Wasif",
+   "github": "wasifmotu-ship-it",
+   "version": "3.0",
+   "category": "effects",
+   "description": "🎄 Garland Studio 3.0 (High Performance Edition) — physics-based glowing garlands with exact key-position bounce, spacebar wave burst, shake-to-swing, 15 animation modes, 8 bulb shapes, 5 wire styles,",
+   "file": "plugins/garland-studio-3-0/Garland_Studio_v3.0.json",
+   "size": 74754,
+   "sha256": "bd953bc99f69fb540599ac5e11956ac3c6402ef9fca20a7ac73c872e892c835a",
+   "network": false,
+   "review": true,
+   "min_app": "12.3.0"
   },
   {
    "id": "weather-gravity-well-cyberpunk",
